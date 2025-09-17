@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Retirada de Lanterna - Projeto 787</title>
+  <style>
+    /* Fundo e overlay */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://cdn.pixabay.com/photo/2016/12/28/17/08/boeing-787-1931440_1280.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      position: relative;
+    }
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6); /* semi-transparente */
+      z-index: 0;
+    }
+
+    /* Conteúdo */
+    .content {
+      position: relative;
+      z-index: 1;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 15px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.5);
+      margin-bottom: 20px;
+      font-size: 2em;
+    }
+
+    .container {
+      background: rgba(0,0,0,0.65);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .lanterna {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .disponivel { color: lightgreen; }
+    .indisponivel { color: red; }
+    .carregando { color: gold; font-weight: bold; }
+    button { margin-left: 10px; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+    input, select {
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      margin: 5px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="content">
+    <h1>Sistema de Retirada de Lanterna - Projeto 787</h1>
+
+    <div class="container">
+      <label>Nome do Funcionário:</label><br>
+      <input type="text" id="funcionario" placeholder="Digite seu nome"><br><br>
+
+      <label>Escolha uma lanterna disponível:</label><br>
+      <select id="lanternaSelect"></select><br><br>
+
+      <button onclick="retirarLanterna()">Retirar</button>
+    </div>
+
+    <h2>Lanternas</h2>
+    <div id="listaLanternas" class="container"></div>
+  </div>
+
+  <script>
+    // Criando 11 lanternas com códigos únicos
+    let lanternas = [
+      { id: 1, nome: "Lanterna 1", codigo: "LNT-101", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 2, nome: "Lanterna 2", codigo: "LNT-102", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 3, nome: "Lanterna 3", codigo: "LNT-103", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 4, nome: "Lanterna 4", codigo: "LNT-104", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 5, nome: "Lanterna 5", codigo: "LNT-105", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 6, nome: "Lanterna 6", codigo: "LNT-106", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 7, nome: "Lanterna 7", codigo: "LNT-107", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 8, nome: "Lanterna 8", codigo: "LNT-108", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 9, nome: "Lanterna 9", codigo: "LNT-109", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 10, nome: "Lanterna 10", codigo: "LNT-110", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" },
+      { id: 11, nome: "Lanterna 11", codigo: "LNT-111", disponivel: true, carregando: false, usuario: "", dataRetirada: "", horaRetirada: "", devolvidoPor: "", horaDevolucao: "" }
+    ];
+
+    function atualizarInterface() {
+      const lista = document.getElementById("listaLanternas");
+      lista.innerHTML = "";
+
+      lanternas.forEach(l => {
+        const div = document.createElement("div");
+        div.className = "lanterna";
+        div.innerHTML = `
+          <strong>${l.nome} (${l.codigo})</strong><br>
+          <span class="${l.disponivel ? 'disponivel' : 'indisponivel'}">
+            ${l.disponivel ? "Disponível" : "Em uso por: " + l.usuario}
+          </span><br>
+          ${l.carregando ? `<span class="carregando">⚡ Carregando para uso posterior</span><br>` : ""}
+          ${!l.disponivel ? `📅 Data: ${l.dataRetirada} ⏰ Hora: ${l.horaRetirada}<br>` : ""}
+          ${l.devolvidoPor ? `🔄 Última devolução por: ${l.devolvidoPor} ⏰ Hora: ${l.horaDevolucao}<br>` : ""}
+          ${!l.disponivel 
+            ? `<button onclick="devolverLanterna(${l.id})">Devolver</button>` 
+            : ""}
+        `;
+        lista.appendChild(div);
+      });
+
+      const select = document.getElementById("lanternaSelect");
+      select.innerHTML = "";
+      lanternas.filter(l => l.disponivel).forEach(l => {
+        const option = document.createElement("option");
+        option.value = l.id;
+        option.textContent = `${l.nome} (${l.codigo})`;
+        select.appendChild(option);
+      });
+    }
+
+    function retirarLanterna() {
+      const funcionario = document.getElementById("funcionario").value;
+      const id = parseInt(document.getElementById("lanternaSelect").value);
+
+      if (!funcionario || isNaN(id)) {
+        alert("Preencha o nome e selecione uma lanterna!");
+        return;
+      }
+
+      const agora = new Date();
+      const data = agora.toLocaleDateString("pt-BR");
+      const hora = agora.toLocaleTimeString("pt-BR");
+
+      lanternas = lanternas.map(l =>
+        l.id === id && l.disponivel
+          ? { ...l, disponivel: false, carregando: false, usuario: funcionario, dataRetirada: data, horaRetirada: hora }
+          : l
+      );
+      atualizarInterface();
+    }
+
+    function devolverLanterna(id) {
+      const funcionario = document.getElementById("funcionario").value;
+      if (!funcionario) {
+        alert("Digite seu nome para devolver a lanterna!");
+        return;
+      }
+
+      if (!confirm("Tem certeza que deseja devolver esta lanterna?")) {
+        return;
+      }
+
+      const agora = new Date();
+      const hora = agora.toLocaleTimeString("pt-BR");
+
+      lanternas = lanternas.map(l =>
+        l.id === id 
+          ? { ...l, disponivel: true, carregando: true, usuario: "", devolvidoPor: funcionario, horaDevolucao: hora }
+          : l
+      );
+
+      alert("Lanterna devolvida com sucesso e está carregando para uso posterior ⚡");
+      atualizarInterface();
+    }
+
+    atualizarInterface();
+  </script>
+</body>
+</html>
